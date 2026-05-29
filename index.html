@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DECK — Andy Lim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+/* ACID — bold yellow-green canvas, near-black ink, deep-green accent (default) */
+body[data-theme="acid"]{
+  color-scheme:light;
+  --bg:#e7ea3f;--bg-2:#eef07e;--bg-3:#f4f5ab;--bg-code:#17180c;
+  --border:#1a1c0e;--border-2:#1a1c0e;
+  --text:#15160c;--text-2:#46482b;--text-3:#6f7148;--text-4:#9a9c70;
+  --hot:#1f6b39;--hot-2:#134d28;--hot-dim:rgba(31,107,57,0.14);
+  --lime:#137a39;--red-warn:#8a5310;
+  --dot:rgba(26,28,14,0.07);
+}
+/* FOREST — deep emerald canvas, cream ink, acid-lime accent */
+body[data-theme="forest"]{
+  color-scheme:dark;
+  --bg:#0b2a1d;--bg-2:#103527;--bg-3:#164232;--bg-code:#061a12;
+  --border:#1d4a37;--border-2:#2a5e47;
+  --text:#e9f0e3;--text-2:#a7c0b0;--text-3:#6f8a7b;--text-4:#4a5f53;
+  --hot:#c6f24a;--hot-2:#d6ff6a;--hot-dim:rgba(198,242,74,0.14);
+  --lime:#c6f24a;--red-warn:#e0a73a;
+  --dot:rgba(233,240,227,0.045);
+}
+/* CHARCOAL — original warm WORKSHOP dark */
+body[data-theme="charcoal"]{
+  color-scheme:dark;
+  --bg:#131110;--bg-2:#1c1917;--bg-3:#25211d;--bg-code:#0e0c0b;
+  --border:#2a2622;--border-2:#3b3530;
+  --text:#ece5d8;--text-2:#a8a097;--text-3:#6b665d;--text-4:#4a453f;
+  --hot:#ff5a1f;--hot-2:#ff7a45;--hot-dim:rgba(255,90,31,0.12);
+  --lime:#d8f23a;--red-warn:#e0a73a;
+  --dot:rgba(236,229,216,0.022);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px;color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--hot-dim);color:var(--text)}
+a{color:inherit;text-decoration:none}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--bg-2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 20px 16px;overflow-y:auto}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand .mark{font-weight:700;font-size:26px;letter-spacing:-.03em;font-variation-settings:'opsz' 48,'wght' 700}
+.brand .dot{width:7px;height:7px;background:var(--hot);border-radius:50%;align-self:center;margin-bottom:3px}
+.brand .sync{margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--text-4);text-transform:uppercase}
+.brand .sync.on{color:var(--lime)}
+.tagline{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--text-3);text-transform:uppercase;margin-top:4px}
+.clock{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.clock .time{font-family:var(--mono);font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
+.clock .colon{animation:blink 1.1s steps(2,end) infinite}@keyframes blink{50%{opacity:0}}
+.clock .date{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase;margin-top:3px}
+.qc{margin-top:16px;display:flex;gap:6px}
+.qc input{flex:1;font-size:12px;padding:8px 9px;background:var(--bg-code);border:1px solid var(--border-2);color:var(--text)}
+.qc input:focus{border-color:var(--hot);outline:none}
+.qc input::placeholder{color:var(--text-4)}
+.qc button{all:unset;cursor:pointer;color:var(--hot);font-size:16px;padding:0 6px}
+.nav{margin-top:18px;display:flex;flex-direction:column;gap:1px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);padding:8px 10px 8px 12px;border-left:2px solid transparent;transition:padding-left .14s,color .14s,background .14s}
+.nav button .ct{margin-left:auto;font-size:10px;color:var(--text-4)}
+.nav button:hover{color:var(--text);padding-left:18px;background:var(--bg-3)}
+.nav button.on{color:var(--hot);border-left-color:var(--hot);background:var(--hot-dim)}
+.nav button.on .ct{color:var(--hot-2)}
+.nav button .ct.due{color:var(--red-warn)}
+.stats{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.stat{display:flex;align-items:baseline;justify-content:space-between}
+.stat .n{font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat.hot .n{color:var(--hot)}.stat.lime .n{color:var(--lime)}.stat.red .n{color:var(--red-warn)}
+.stat .l{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--text-3);text-transform:uppercase}
+.sfoot{margin-top:14px;display:flex;gap:6px}
+.sfoot button{all:unset;cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--text-4);text-transform:uppercase;padding:4px 0;flex:1}
+.sfoot button:hover{color:var(--hot)}
+.sfoot button.danger:hover{color:var(--red-warn)}
+
+.main{padding:38px 46px 90px;max-width:1180px}
+.viewhead{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--text-3);text-transform:uppercase;margin-bottom:22px}
+.greet{font-size:42px;font-weight:500;letter-spacing:-.03em;font-variation-settings:'opsz' 72,'wght' 500;line-height:1.05}
+.greet .name{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--hot);font-size:46px}
+.greet-sub{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--text-2);margin-top:12px}
+.greet-sub b{color:var(--text);font-weight:600}
+.seclabel{display:flex;align-items:center;gap:8px;margin:34px 0 14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--text-3);text-transform:uppercase}
+.seclabel::before{content:'▌';color:var(--hot);font-size:12px}
+.seclabel .right{margin-left:auto;font-size:10px;letter-spacing:.1em;color:var(--text-4)}
+.panel{position:relative;background:var(--bg-2);border:1px solid var(--border)}
+.panel.regmark::before,.panel.regmark::after{content:'';position:absolute;width:12px;height:12px;pointer-events:none}
+.panel.regmark::before{top:-1px;left:-1px;border-top:1px solid var(--hot);border-left:1px solid var(--hot)}
+.panel.regmark::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--hot);border-right:1px solid var(--hot)}
+
+.steprow{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--border);transition:padding-left .14s,background .14s}
+.steprow:last-child{border-bottom:none}
+.steprow:hover{background:var(--bg-3);padding-left:24px}
+.chk{flex:none;width:16px;height:16px;border:1.5px solid var(--text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .12s,background .12s}
+.chk:hover{border-color:var(--hot)}
+.chk.done{background:var(--lime);border-color:var(--lime)}
+.chk.done::after{content:'✓';color:var(--bg);font-size:11px;font-weight:700;line-height:1}
+.steptext{flex:1;font-size:14.5px;line-height:1.4}
+.steprow.is-done .steptext{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-4)}
+.steptag{flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;max-width:170px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duelbl{flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;min-width:54px;text-align:right}
+.duein{flex:none;font-family:var(--mono);font-size:10px;color:var(--text-3);background:var(--bg-code);border:1px solid var(--border);padding:4px 6px;width:130px}
+.copy{all:unset;cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);padding:3px 7px;border:1px solid var(--border-2);flex:none}
+.copy:hover{color:var(--hot);border-color:var(--hot)}
+.scard{border-bottom:1px solid var(--border)}
+.scard:last-child{border-bottom:none}
+.srow{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;transition:padding-left .14s,background .14s}
+.srow:hover{background:var(--bg-3);padding-left:24px}
+.srow .stitle{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sdate{font-family:var(--mono);font-size:10px;color:var(--text-3);flex:none}
+.srow .scaret{color:var(--text-4);font-size:11px;flex:none;transition:transform .16s}
+.scard.open .scaret{transform:rotate(90deg);color:var(--hot)}
+.srow .del{opacity:0}.srow:hover .del{opacity:1}
+.sbody{padding:6px 18px 14px;background:var(--bg-3);border-top:1px solid var(--border)}
+.openchat{display:inline-flex;align-items:center;gap:6px;margin:8px 8px 8px 0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--hot);border:1px solid var(--hot);padding:7px 13px;text-decoration:none}
+.openchat:hover{box-shadow:2px 2px 0 var(--text);transform:translate(-1px,-1px)}
+.sfile{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+.sfile .fl{font-size:13px;flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfile .fp{font-family:var(--mono);font-size:11px;color:var(--text-3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duein:focus{border-color:var(--hot);outline:none}
+.del{all:unset;cursor:pointer;flex:none;color:var(--text-4);font-size:14px;padding:0 2px;opacity:0;transition:opacity .12s,color .12s}
+.steprow:hover .del,.filerow:hover .del,.linkrow:hover .del,.repocard:hover .del{opacity:1}
+.del:hover{color:var(--red-warn)}
+.empty{padding:18px;font-family:var(--mono);font-size:12px;color:var(--text-3);letter-spacing:.04em}
+
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{background:var(--bg-2);border:1px solid var(--border);border-left:3px solid var(--border-2);padding:16px 18px;cursor:pointer;transition:transform .14s,box-shadow .14s,border-left-color .14s}
+.fcard:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--border-2);border-left-color:var(--hot)}
+.fcard .fr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fcard .nm{font-size:16px;font-weight:600;letter-spacing:-.01em;font-variation-settings:'opsz' 24,'wght' 600;line-height:1.2}
+.fcard .meta{display:flex;align-items:center;gap:10px;margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase}
+.fcard .prog{color:var(--text-2)}.fcard .opensteps{margin-left:auto}.fcard .opensteps b{color:var(--hot)}
+.bigmark{color:var(--hot);font-size:10px}
+.star{cursor:pointer;color:var(--text-4);font-size:13px;transition:color .12s}.star.on{color:var(--hot)}.star:hover{color:var(--hot-2)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.areatag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--text-4);text-transform:uppercase}
+
+.linkrow{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);transition:padding-left .14s,background .14s}
+.linkrow:last-child{border-bottom:none}
+.linkrow:hover{background:var(--bg-3);padding-left:24px}
+.linkrow .ltitle{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkrow .ldate{font-family:var(--mono);font-size:10px;color:var(--text-3);flex:none}
+.linkrow .arr{color:var(--text-4);flex:none;transition:color .12s,transform .12s}
+.linkrow:hover .arr{color:var(--hot);transform:translateX(2px)}
+.shiprow{display:flex;align-items:baseline;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border)}
+.shiprow:last-child{border-bottom:none}
+.shiprow .sk{flex:none;color:var(--lime);font-family:var(--mono);font-size:10px;width:62px}
+.shiprow .sn{flex:1;font-size:14px;color:var(--text-2)}.shiprow .sd{font-family:var(--mono);font-size:10px;color:var(--text-4)}
+
+.grouphd{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--hot);text-transform:uppercase}
+.grouphd .gc{color:var(--text-4)}
+.pcard{background:var(--bg-2);border:1px solid var(--border);margin-bottom:8px;transition:border-color .14s}
+.pcard.open{border-color:var(--border-2)}
+.phead{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer}
+.phead:hover{background:var(--bg-3)}
+.phead .nm{font-size:16.5px;font-weight:600;letter-spacing:-.01em;font-variation-settings:'opsz' 24,'wght' 600}
+.phead .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.phead .prog{font-family:var(--mono);font-size:10px;color:var(--text-3);text-transform:uppercase}
+.phead .cnt{font-family:var(--mono);font-size:10px;color:var(--text-3)}.phead .cnt b{color:var(--hot)}
+.phead .caret{color:var(--text-4);font-size:11px;transition:transform .16s}.pcard.open .caret{transform:rotate(90deg);color:var(--hot)}
+.pbody{border-top:1px solid var(--border);padding:4px 0 10px;display:none}.pcard.open .pbody{display:block}
+.pnote{padding:14px 18px 4px;font-size:14px;color:var(--text-2);line-height:1.6;max-width:780px}
+.subhead{padding:16px 18px 6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--text-3);text-transform:uppercase}
+.filerow{display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid var(--border);transition:padding-left .14s,background .14s}
+.filerow:last-child{border-bottom:none}.filerow:hover{background:var(--bg-3);padding-left:24px}
+.filerow .flabel{font-size:13.5px;flex:none}.filerow .fpath{font-family:var(--mono);font-size:11px;color:var(--text-3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filerow .copy{all:unset;cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);padding:2px 6px;border:1px solid var(--border-2)}
+.filerow .copy:hover{color:var(--hot);border-color:var(--hot)}
+.addrow{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap}
+input,select,textarea{font-family:var(--sans);font-size:14px;color:var(--text);background:var(--bg-code);border:1px solid var(--border-2);padding:9px 11px;outline:none}
+input::placeholder{color:var(--text-4)}
+input:focus,select:focus,textarea:focus{border-color:var(--hot)}
+.addrow input{flex:1;min-width:110px}
+select{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.btn{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--hot);padding:9px 16px;font-weight:600;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--text)}
+.btn.ghost{background:transparent;color:var(--text-2);border:1px solid var(--border-2)}
+.btn.ghost:hover{color:var(--hot);border-color:var(--hot);box-shadow:2px 2px 0 var(--border-2)}
+.btn.ghost.on{color:var(--hot);border-color:var(--hot)}
+.btn.danger{background:transparent;color:var(--red-warn);border:1px solid var(--red-warn)}
+.btn.danger:hover{box-shadow:2px 2px 0 var(--red-warn)}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.fpill{all:unset;cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);padding:7px 13px;border:1px solid var(--border-2);margin-left:-1px}
+.fpill:hover{color:var(--text)}.fpill.on{color:var(--hot);border-color:var(--hot);position:relative;z-index:1}
+.editform{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editform .full{grid-column:1/3}
+.editform textarea{grid-column:1/3;resize:vertical;min-height:60px;line-height:1.5}
+.editform .actions{grid-column:1/3;display:flex;gap:8px;flex-wrap:wrap}
+.pactions{display:flex;gap:8px;padding:14px 18px 6px;flex-wrap:wrap}
+.grp{margin-bottom:8px;background:var(--bg-2);border:1px solid var(--border)}
+.grphead{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.grphead .gn{font-size:14px;font-weight:600}.grphead .gc{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+
+.wkgrp{margin-bottom:18px}
+.wkhd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.wkhd .wc{color:var(--text-4)}
+
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.kcol{background:var(--bg-2);border:1px solid var(--border);min-height:120px;transition:border-color .12s,background .12s}
+.kcol.drag{border-color:var(--hot);background:var(--bg-3)}
+.kcolhd{display:flex;align-items:center;gap:8px;padding:13px 14px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.kcolhd .kc{margin-left:auto;color:var(--text-4)}.kcolhd .dotc{width:7px;height:7px;border-radius:50%}
+.kbody{padding:8px;min-height:60px}
+.kcard{background:var(--bg-3);border:1px solid var(--border-2);padding:11px 12px;margin-bottom:7px;cursor:grab}
+.kcard:active{cursor:grabbing}.kcard.dragging{opacity:.4}
+.kcard .kn{font-size:13.5px;font-weight:600;line-height:1.25}
+.kcard .km{display:flex;align-items:center;gap:8px;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase}
+.kcard .km .os{margin-left:auto}.kcard .km .os b{color:var(--hot)}
+.kcard select{font-size:9px;padding:4px 5px;width:100%;margin-top:8px}
+.kempty{padding:14px;font-family:var(--mono);font-size:10px;color:var(--text-4);text-align:center}
+.repocard{background:var(--bg-2);border:1px solid var(--border);border-left:3px solid var(--border-2);padding:15px 18px;margin-bottom:8px;transition:border-left-color .14s}
+.repocard:hover{border-left-color:var(--hot)}
+.repocard .rh{display:flex;align-items:center;gap:10px}
+.repocard .rn{font-family:var(--mono);font-size:14px;font-weight:600}
+.repocard .rd{font-size:13.5px;color:var(--text-2);margin-top:6px;max-width:740px}
+.repocard .rlinks{display:flex;gap:14px;margin-top:10px}
+.repocard .rlinks a{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border-2);padding-bottom:2px;transition:color .12s,border-color .12s}
+.repocard .rlinks a:hover{color:var(--hot);border-color:var(--hot)}
+.repocard .rlinks .dead{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--text-4)}
+.setblock{background:var(--bg-2);border:1px solid var(--border);padding:20px 22px;margin-bottom:14px;max-width:720px}
+.setblock h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.setblock p{font-size:13.5px;color:var(--text-2);line-height:1.6;margin-bottom:14px}
+.setblock label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin:10px 0 5px}
+.setblock input{width:100%}
+.setrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-3);border:1px solid var(--border-2);color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast.show{opacity:1}
+@media (max-width:980px){.kanban{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;overflow:visible}
+  .brand,.clock{margin:0;padding:0;border:none}.clock .time{font-size:20px}
+  .qc{margin:0;width:100%}
+  .nav{flex-direction:row;margin:0;flex-wrap:wrap;width:100%}
+  .nav button{border-left:none;border-bottom:2px solid transparent;padding:6px 9px}
+  .nav button.on{border-left:none;border-bottom-color:var(--hot)}
+  .stats{flex-direction:row;margin:0;padding:0;border:none;gap:14px;width:100%}
+  .sfoot{width:100%}
+  .main{padding:24px 20px 60px}.cardgrid,.kanban{grid-template-columns:1fr}
+  .greet{font-size:32px}.greet .name{font-size:34px}
+  .duein{width:110px}
+}
+</style>
+</head>
+<body data-theme="acid">
+<div class="shell">
+  <aside class="side">
+    <div>
+      <div class="brand"><span class="mark">DECK</span><span class="dot"></span><span class="sync" id="syncBadge">LOCAL</span></div>
+      <div class="tagline">Command surface · A. Lim</div>
+      <div class="clock"><div class="time" id="clk">--<span class="colon">:</span>--</div><div class="date" id="dt">—</div></div>
+      <div class="qc"><input id="qc" placeholder="Quick capture → Inbox"><button id="qcBtn" title="Capture">＋</button></div>
+      <nav class="nav" id="nav">
+        <button data-view="overview" class="on">Overview</button>
+        <button data-view="week">This Week <span class="ct" id="navW">0</span></button>
+        <button data-view="kanban">Board</button>
+        <button data-view="projects">Projects <span class="ct" id="navP">0</span></button>
+        <button data-view="steps">Next Steps <span class="ct" id="navS">0</span></button>
+        <button data-view="github">GitHub <span class="ct" id="navG">0</span></button>
+        <button data-view="files">Files <span class="ct" id="navF">0</span></button>
+      </nav>
+    </div>
+    <div class="stats">
+      <div class="stat hot"><span class="n" id="stFlight">0</span><span class="l">In flight</span></div>
+      <div class="stat red"><span class="n" id="stDue">0</span><span class="l">Due ≤ 7d</span></div>
+      <div class="stat lime"><span class="n" id="stShip">0</span><span class="l">Shipped</span></div>
+      <div class="sfoot">
+        <button data-view="settings">⚙ Settings</button>
+        <button id="exportBtn">↧ Export</button>
+        <button id="resetBtn" class="danger">↺ Reset</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== CONFIG: hardcode these when deploying to GitHub Pages ====== */
+const BACKEND = { url:'', secret:'' };   // leave blank to use local storage
+/* ================================================================== */
+const LOCAL_KEY='andy-deck-v1', CFG_KEY='andy-deck-config';
+const STATUS={active:{label:'NOW',color:'var(--hot)'},blocked:{label:'BLOCKED',color:'var(--red-warn)'},ongoing:{label:'ONGOING',color:'var(--text-3)'},shipped:{label:'SHIPPED',color:'var(--lime)'}};
+const KCOLS=['blocked','active','ongoing','shipped'];
+const REGISTERS=['—','PUBLICATIONS','DASHBOARDS','EDITORIAL SOCIAL','WORKSHOP','WORD','PIPELINE','RESEARCH'];
+const AREAS=['PUBS','DATA','BOOKS','PIPELINES','COMMS','TRANSCRIPTS','SOCIAL','PERSONAL'];
+const NEW_BIG=[];
+const uid=()=> 'x'+Math.random().toString(36).slice(2,9);
+let S=null,CFG={url:'',secret:''},openSet=new Set(),editId=null,stepFilter='open';
+
+function seed(){
+  return {projects:[{id:uid(),name:'Inbox',area:'PERSONAL',register:'—',status:'ongoing',progress:'',note:'Quick-capture lands here.',big:false,fav:false,steps:[],files:[],links:[],_inbox:true}],repos:[],sessions:[],meta:{migrations:{v4:true,v5:true,v6:true,v7:true}}};
+}
+
+/* ---- storage layer: remote (if configured) + local cache ---- */
+async function lget(k){try{if(window.storage){const r=await window.storage.get(k);return r&&r.value?r.value:null;}}catch(e){}try{return localStorage.getItem(k);}catch(e){return null;}}
+async function lset(k,v){try{if(window.storage){await window.storage.set(k,v);return;}}catch(e){}try{localStorage.setItem(k,v);}catch(e){}}
+async function rget(){const r=await fetch(CFG.url+'?action=get&secret='+encodeURIComponent(CFG.secret));const j=await r.json();return j&&j.value?j.value:null;}
+async function rset(v){await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'set',secret:CFG.secret,value:v})});}
+function remoteOn(){return !!(CFG.url);}
+
+async function load(){
+  try{CFG=JSON.parse(await lget(CFG_KEY)||'null')||{};}catch(e){CFG={};}
+  CFG.url=CFG.url||BACKEND.url||'';CFG.secret=CFG.secret||BACKEND.secret||'';
+  document.body.dataset.theme=CFG.theme||'acid';
+  let raw=null;
+  if(remoteOn()){try{raw=await rget();}catch(e){toast('Backend unreachable — local cache');}}
+  if(raw===null)raw=await lget(LOCAL_KEY);
+  try{S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
+  if(!S.projects)S=seed();
+  if(!S.repos)S.repos=seed().repos;
+  if(!S.sessions)S.sessions=[];
+  S.projects.forEach(p=>{p.steps=p.steps||[];p.steps.forEach(s=>{if(s.due===undefined)s.due='';});p.files=p.files||[];p.links=p.links||[];});
+  ensureInbox();
+  migrate();
+  S.meta=S.meta||{};S.meta.lastVisit=new Date().toISOString();
+  await save();
+}
+async function save(){
+  const str=JSON.stringify(S);
+  await lset(LOCAL_KEY,str);
+  if(remoteOn()){try{await rset(str);}catch(e){toast('Remote save failed (saved locally)');}}
+}
+function ensureInbox(){if(!S.projects.some(p=>p._inbox)){const ib=Object.assign(seed().projects.find(p=>p._inbox));S.projects.unshift(ib);}}
+function migrate(){
+  S.meta=S.meta||{};S.meta.migrations=S.meta.migrations||{};
+  S.sessions.forEach(s=>{if(!s.title&&s.label)s.title=s.label;s.files=s.files||[];});
+  if(!S.meta.migrations.v4){
+    S.projects.forEach(p=>{if(p.area==='MEDIA')p.area=/podcast|transcript|pekingology|capital cable|impossible state/i.test(p.name)?'TRANSCRIPTS':'SOCIAL';});
+    S.projects.forEach(p=>{if(p.name==='Social media ops stack')p.area='SOCIAL';});
+    seed().projects.filter(p=>NEW_BIG.includes(p.name)).forEach(np=>{if(!S.projects.some(x=>x.name===np.name)){np.id=uid();S.projects.push(np);}});
+    S.meta.migrations.v4=true;
+  }
+  if(!S.meta.migrations.v5){
+    const ex=contentPackV5();
+    ex.projects.forEach(np=>{if(!S.projects.some(x=>x.name===np.name))S.projects.push(np);});
+    ex.repos.forEach(nr=>{if(!S.repos.some(x=>x.name===nr.name))S.repos.push(nr);});
+    ex.sessions.forEach(ns=>{if(!S.sessions.some(x=>x.url===ns.url))S.sessions.push(ns);});
+    const pmz=S.projects.find(p=>p.name==='PMZ tracking');
+    if(pmz&&!(pmz.steps||[]).some(s=>/pmz primer|pmz-primer/i.test(s.text)))pmz.steps.push({id:uid(),text:'Publish PMZ primer map to andysaulim.github.io/pmz-primer',done:false,due:''});
+    S.meta.migrations.v5=true;
+  }
+  if(!S.meta.migrations.v6){
+    const ex=contentPackV6();
+    ex.projects.forEach(np=>{if(!S.projects.some(x=>x.name===np.name))S.projects.push(np);});
+    ex.sessions.forEach(ns=>{if(!S.sessions.some(x=>x.url===ns.url))S.sessions.push(ns);});
+    S.meta.migrations.v6=true;
+  }
+  if(!S.meta.migrations.v7){
+    const enr=enrich();
+    S.sessions.forEach(s=>{const e=enr.sessions[s.title];if(e){s.files=s.files||[];e.forEach(f=>{if(!s.files.some(x=>x.path===f[1]))s.files.push({label:f[0],path:f[1]});});}});
+    Object.keys(enr.projects).forEach(name=>{const p=S.projects.find(x=>x.name===name);if(!p)return;p.files=p.files||[];p.links=p.links||[];const o=enr.projects[name];
+      (o.files||[]).forEach(f=>{if(!p.files.some(x=>x.path===f[1]))p.files.push({id:uid(),label:f[0],path:f[1]});});
+      (o.links||[]).forEach(l=>{if(!p.links.some(x=>x.url===l[1]))p.links.push({id:uid(),label:l[0],url:l[1]});});});
+    S.meta.migrations.v7=true;
+  }
+}
+function enrich(){return {sessions:{},projects:{}};}
+function contentPackV5(){return {projects:[],repos:[],sessions:[]};}
+function contentPackV6(){return {projects:[],repos:[],sessions:[]};}
+
+/* helpers */
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const live=()=>S.projects.filter(p=>p.status!=='shipped');
+const shipped=()=>S.projects.filter(p=>p.status==='shipped');
+const inflight=()=>S.projects.filter(p=>p.status==='active'||p.status==='blocked');
+const openSteps=p=>(p.steps||[]).filter(s=>!s.done).length;
+const totalOpen=()=>live().reduce((n,p)=>n+openSteps(p),0);
+const pj=id=>S.projects.find(p=>p.id===id);
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1700);}
+function statusPill(st){const m=STATUS[st];return `<span class="pill" style="color:${m.color}">${m.label}</span>`;}
+function greeting(){const h=new Date().getHours();if(h<5)return 'Burning the midnight oil,';if(h<12)return 'Good morning,';if(h<17)return 'Good afternoon,';if(h<22)return 'Good evening,';return 'Working late,';}
+
+function dueMeta(due){
+  if(!due)return{bucket:'none',ord:9e15,label:'',color:'var(--text-4)'};
+  const t=new Date();t.setHours(0,0,0,0);
+  const d=new Date(due+'T00:00:00');const diff=Math.round((d-t)/86400000);
+  if(diff<0)return{bucket:'overdue',ord:d.getTime(),label:'Overdue',color:'var(--red-warn)'};
+  if(diff===0)return{bucket:'today',ord:d.getTime(),label:'Today',color:'var(--hot)'};
+  if(diff<=7)return{bucket:'week',ord:d.getTime(),label:d.toLocaleDateString('en-US',{weekday:'short'}),color:'var(--text-2)'};
+  return{bucket:'later',ord:d.getTime(),label:d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),color:'var(--text-3)'};
+}
+function dueSoonCount(){let n=0;live().forEach(p=>(p.steps||[]).forEach(s=>{if(s.done)return;const b=dueMeta(s.due).bucket;if(b==='overdue'||b==='today'||b==='week')n++;}));return n;}
+
+function tick(){const d=new Date();const hh=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('clk').innerHTML=`${hh}<span class="colon">:</span>${m}`;
+  document.getElementById('dt').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase();}
+
+function chrome(){
+  document.getElementById('navP').textContent=live().length;
+  document.getElementById('navS').textContent=totalOpen();
+  const dn=dueSoonCount();const navW=document.getElementById('navW');navW.textContent=dn;navW.classList.toggle('due',dn>0);
+  document.getElementById('navG').textContent=S.repos.length;
+  document.getElementById('navF').textContent=S.projects.reduce((n,p)=>n+(p.files||[]).length+(p.links||[]).length,0)+S.sessions.length;
+  document.getElementById('stFlight').textContent=inflight().length;
+  document.getElementById('stDue').textContent=dn;
+  document.getElementById('stShip').textContent=shipped().length;
+  const sb=document.getElementById('syncBadge');sb.textContent=remoteOn()?'SYNCED':'LOCAL';sb.classList.toggle('on',remoteOn());
+  document.querySelectorAll('#nav button,.sfoot button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===S.view));
+}
+
+function render(){
+  chrome();const m=document.getElementById('main');
+  const v=S.view;
+  if(v==='overview')m.innerHTML=vOverview();
+  else if(v==='week')m.innerHTML=vWeek();
+  else if(v==='kanban')m.innerHTML=vKanban();
+  else if(v==='projects')m.innerHTML=vProjects();
+  else if(v==='steps')m.innerHTML=vSteps();
+  else if(v==='github')m.innerHTML=vGithub();
+  else if(v==='files')m.innerHTML=vFiles();
+  else if(v==='settings')m.innerHTML=vSettings();
+  if(v==='kanban')wireKanban();
+  window.scrollTo(0,0);
+}
+
+function stepRow(p,s,withDate){
+  const dm=dueMeta(s.due);
+  return `<div class="steprow ${s.done?'is-done':''}">
+    <div class="chk ${s.done?'done':''}" data-action="toggle-step" data-pid="${p.id}" data-sid="${s.id}"></div>
+    <div class="steptext">${esc(s.text)}</div>
+    ${dm.label?`<span class="duelbl" style="color:${dm.color}">${dm.label}</span>`:''}
+    ${withDate?`<input type="date" class="duein" value="${s.due||''}" data-action="set-due" data-pid="${p.id}" data-sid="${s.id}">`:''}
+    <button class="del" data-action="del-step" data-pid="${p.id}" data-sid="${s.id}">✕</button>
+  </div>`;
+}
+function miniCard(p){
+  return `<div class="fcard" data-action="goproject" data-pid="${p.id}" style="border-left-color:${STATUS[p.status].color}">
+    <div class="fr">${statusPill(p.status)}${p.big?'<span class="bigmark">◆</span>':''}<span class="areatag" style="margin-left:auto">${p.area}</span><span class="star ${p.fav?'on':''}" data-action="toggle-fav" data-pid="${p.id}">★</span></div>
+    <div class="nm">${esc(p.name)}</div>
+    <div class="meta"><span class="prog">${esc(p.progress||'—')}</span><span class="opensteps"><b>${openSteps(p)}</b> open</span></div></div>`;
+}
+
+function sessionCard(s,showDel){
+  const open=openSet.has(s.id);
+  const nf=(s.files||[]).length;
+  let h=`<div class="scard ${open?'open':''}"><div class="srow" data-action="toggle-session" data-sid="${s.id}"><span class="stitle">${esc(s.title)}</span>${nf?`<span class="areatag" style="flex:none">${nf} file${nf>1?'s':''}</span>`:''}<span class="sdate">${esc(s.date||'')}</span>`;
+  if(showDel)h+=`<button class="del" data-action="del-session" data-sid="${s.id}">✕</button>`;
+  h+=`<span class="scaret">▸</span></div>`;
+  if(open){
+    h+=`<div class="sbody"><a class="openchat" href="${esc(s.url)}" target="_blank" rel="noopener">Open chat ↗</a><button class="copy" data-action="copy" data-path="${esc(s.url)}">copy link</button>`;
+    if(nf)(s.files||[]).forEach(f=>{const k=/^https?:/.test(f.path||'')?'link':((f.path||'').includes('/uploads/')?'uploaded':'created');h+=`<div class="sfile"><span class="fl">${esc(f.label||'')}</span><span class="fp">${esc(f.path||'')}</span><span class="areatag" style="flex:none">${k}</span><button class="copy" data-action="copy" data-path="${esc(f.path||'')}">copy</button></div>`;});
+    else h+=`<div class="empty" style="padding:10px 0">No files recorded for this chat yet — add them in-session with "log this to my deck."</div>`;
+    h+=`</div>`;
+  }
+  return h+`</div>`;
+}
+function vOverview(){
+  let h=`<div class="greet">${greeting()} <span class="name">Andy</span></div>
+  <div class="greet-sub"><b>${inflight().length}</b> in flight &nbsp;·&nbsp; <b>${totalOpen()}</b> open steps &nbsp;·&nbsp; <b>${dueSoonCount()}</b> due this week &nbsp;·&nbsp; <b>${S.repos.filter(r=>r.status==='live').length}</b> live repos &nbsp;·&nbsp; ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>`;
+  const favs=live().filter(p=>p.fav&&!p._inbox);
+  if(favs.length){h+=`<div class="seclabel">Favorites<span class="right">pinned</span></div><div class="cardgrid">`+favs.map(miniCard).join('')+`</div>`;}
+  const upnext=[];live().forEach(p=>(p.steps||[]).filter(s=>!s.done).forEach(s=>upnext.push({p,s})));
+  upnext.sort((a,b)=>{const da=dueMeta(a.s.due).ord,db=dueMeta(b.s.due).ord;if(da!==db)return da-db;const r={blocked:0,active:1,ongoing:2};return (r[a.p.status]??3)-(r[b.p.status]??3);});
+  h+=`<div class="seclabel">Up next<span class="right">soonest first</span></div><div class="panel regmark">`;
+  if(upnext.length){upnext.slice(0,8).forEach(({p,s})=>{const dm=dueMeta(s.due);
+    h+=`<div class="steprow"><div class="chk" data-action="toggle-step" data-pid="${p.id}" data-sid="${s.id}"></div><div class="steptext">${esc(s.text)}</div>${dm.label?`<span class="duelbl" style="color:${dm.color}">${dm.label}</span>`:''}<div class="steptag">${esc(p.name)}</div></div>`;});
+  }else h+=`<div class="empty">All clear across live projects.</div>`;
+  h+=`</div>`;
+  const bigs=live().filter(p=>p.big);
+  if(bigs.length){h+=`<div class="seclabel">Big projects<span class="right">${bigs.length}</span></div><div class="cardgrid">`+bigs.map(miniCard).join('')+`</div>`;}
+  h+=`<div class="seclabel">Recent Claude sessions<span class="right">${S.sessions.length}</span></div><div class="panel">`;
+  S.sessions.slice(0,8).forEach(s=>h+=sessionCard(s,false));
+  h+=`<div class="addrow"><input id="ovSessT" placeholder="Session title"><input id="ovSessU" placeholder="claude.ai link" style="flex:1.2"><button class="btn" data-action="add-session-ov">Pin</button></div></div>`;
+  h+=`<div class="seclabel">Recently shipped<span class="right">${shipped().length}</span></div><div class="panel">`;
+  shipped().slice().sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,8).forEach(p=>{const dt=p.updated?new Date(p.updated+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';h+=`<div class="shiprow"><span class="sk">✓ DONE</span><span class="sn">${esc(p.name)}</span><span class="sd">${dt}</span></div>`;});
+  h+=`</div>`;return h;
+}
+
+function vWeek(){
+  const buckets={overdue:[],today:[],week:[],later:[],none:[]};
+  live().forEach(p=>(p.steps||[]).filter(s=>!s.done).forEach(s=>buckets[dueMeta(s.due).bucket].push({p,s})));
+  Object.keys(buckets).forEach(k=>buckets[k].sort((a,b)=>dueMeta(a.s.due).ord-dueMeta(b.s.due).ord));
+  const defs=[['overdue','Overdue','var(--red-warn)'],['today','Today','var(--hot)'],['week','Next 7 days','var(--text)'],['later','Later','var(--text-2)'],['none','No date','var(--text-3)']];
+  let h=`<div class="viewhead">This week · ${dueSoonCount()} due within 7 days</div>`;
+  let any=false;
+  defs.forEach(([k,lbl,col])=>{
+    const items=buckets[k];if(!items.length)return;any=true;
+    h+=`<div class="wkgrp"><div class="wkhd" style="color:${col}">${lbl}<span class="wc">${items.length}</span></div><div class="panel">`;
+    items.forEach(({p,s})=>{const dm=dueMeta(s.due);
+      h+=`<div class="steprow"><div class="chk" data-action="toggle-step" data-pid="${p.id}" data-sid="${s.id}"></div><div class="steptext">${esc(s.text)}</div>${dm.label?`<span class="duelbl" style="color:${dm.color}">${dm.label}</span>`:''}<input type="date" class="duein" value="${s.due||''}" data-action="set-due" data-pid="${p.id}" data-sid="${s.id}"><div class="steptag">${esc(p.name)}</div></div>`;});
+    h+=`</div></div>`;
+  });
+  if(!any)h+=`<div class="panel"><div class="empty">No open steps. Add due dates in Projects or Next Steps to populate this view.</div></div>`;
+  return h;
+}
+
+function vKanban(){
+  let h=`<div class="viewhead">Board · drag cards, or use the per-card status menu</div><div class="kanban">`;
+  KCOLS.forEach(stt=>{const items=S.projects.filter(p=>p.status===stt&&!p._inbox);const m=STATUS[stt];
+    h+=`<div class="kcol" data-status="${stt}"><div class="kcolhd"><span class="dotc" style="background:${m.color}"></span>${m.label}<span class="kc">${items.length}</span></div><div class="kbody" data-status="${stt}">`;
+    if(!items.length)h+=`<div class="kempty">—</div>`;
+    items.forEach(p=>{h+=`<div class="kcard" draggable="true" data-pid="${p.id}"><div class="kn">${p.big?'<span class="bigmark">◆ </span>':''}${p.fav?'<span class="star on">★ </span>':''}${esc(p.name)}</div><div class="km"><span>${p.area}</span>${(p.steps||[]).length?`<span class="os"><b>${openSteps(p)}</b>/${p.steps.length}</span>`:''}</div><select data-action="kstatus" data-pid="${p.id}">${KCOLS.map(k=>`<option value="${k}" ${k===p.status?'selected':''}>${STATUS[k].label}</option>`).join('')}</select></div>`;});
+    h+=`</div></div>`;});
+  return h+`</div>`;
+}
+function wireKanban(){let dragId=null;
+  document.querySelectorAll('.kcard').forEach(c=>{
+    c.addEventListener('dragstart',e=>{dragId=c.dataset.pid;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    c.addEventListener('dragend',()=>{dragId=null;c.classList.remove('dragging');document.querySelectorAll('.kcol').forEach(k=>k.classList.remove('drag'));});});
+  document.querySelectorAll('.kcol').forEach(col=>{
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag');});
+    col.addEventListener('dragleave',()=>col.classList.remove('drag'));
+    col.addEventListener('drop',async e=>{e.preventDefault();col.classList.remove('drag');if(!dragId)return;const p=pj(dragId),ns=col.dataset.status;if(p&&p.status!==ns){p.status=ns;if(ns==='shipped')p.updated=new Date().toISOString().slice(0,10);await save();render();}});});
+}
+
+function vProjects(){
+  let h=`<div class="viewhead">Projects · ${live().length} live · ${shipped().length} shipped · grouped by area</div>`;
+  h+=`<div class="panel" style="margin-bottom:18px"><div class="subhead">+ New project</div><div class="editform">
+    <input class="full" id="npName" placeholder="Project name">
+    <select id="npStatus">${Object.keys(STATUS).map(k=>`<option value="${k}">${STATUS[k].label}</option>`).join('')}</select>
+    <select id="npArea">${AREAS.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>
+    <select id="npReg">${REGISTERS.map(r=>`<option value="${r}">${r}</option>`).join('')}</select>
+    <input id="npProg" placeholder="Progress (e.g. v3 · drafting)">
+    <textarea id="npNote" placeholder="What is this? Constraints, context."></textarea>
+    <div class="actions"><button class="btn" data-action="add-project">Create</button></div></div></div>`;
+  AREAS.forEach(area=>{const ps=S.projects.filter(p=>p.area===area);if(!ps.length)return;
+    const liveN=ps.filter(p=>p.status!=='shipped').length;
+    h+=`<div class="grouphd">${area}<span class="gc">${liveN} live · ${ps.length} total</span></div>`;
+    const order=[...ps.filter(p=>p._inbox),...ps.filter(p=>!p._inbox&&p.status==='blocked'),...ps.filter(p=>!p._inbox&&p.status==='active'),...ps.filter(p=>!p._inbox&&p.status==='ongoing'),...ps.filter(p=>p.status==='shipped')];
+    order.forEach(p=>h+=projectCard(p));});
+  const known=new Set(AREAS);const orphans=S.projects.filter(p=>!known.has(p.area));
+  if(orphans.length){h+=`<div class="grouphd">OTHER<span class="gc">${orphans.length}</span></div>`;orphans.forEach(p=>h+=projectCard(p));}
+  return h;
+}
+function projectCard(p){
+  const isOpen=openSet.has(p.id);
+  let h=`<div class="pcard ${isOpen?'open':''}" id="card-${p.id}"><div class="phead" data-action="toggle-open" data-pid="${p.id}">
+    ${statusPill(p.status)}${p.big?'<span class="bigmark">◆</span>':''}<span class="nm">${esc(p.name)}</span>
+    <span class="right"><span class="star ${p.fav?'on':''}" data-action="toggle-fav" data-pid="${p.id}">★</span><span class="areatag">${p.area}</span><span class="prog">${esc(p.progress||'')}</span>${(p.steps||[]).length?`<span class="cnt"><b>${openSteps(p)}</b>/${p.steps.length}</span>`:''}<span class="caret">▸</span></span></div>`;
+  if(isOpen){
+    if(editId===p.id){
+      h+=`<div class="pbody"><div class="editform">
+        <input class="full" id="edName" value="${esc(p.name)}">
+        <select id="edStatus">${Object.keys(STATUS).map(k=>`<option value="${k}" ${k===p.status?'selected':''}>${STATUS[k].label}</option>`).join('')}</select>
+        <select id="edArea">${AREAS.map(a=>`<option value="${a}" ${a===p.area?'selected':''}>${a}</option>`).join('')}</select>
+        <select id="edReg">${REGISTERS.map(r=>`<option value="${r}" ${r===p.register?'selected':''}>${r}</option>`).join('')}</select>
+        <input id="edProg" value="${esc(p.progress||'')}" placeholder="Progress">
+        <textarea id="edNote">${esc(p.note||'')}</textarea>
+        <div class="actions"><button class="btn" data-action="save-edit" data-pid="${p.id}">Save</button><button class="btn ghost" data-action="cancel-edit">Cancel</button>
+        <button class="btn ghost ${p.fav?'on':''}" data-action="toggle-fav" data-pid="${p.id}">★ Favorite</button><button class="btn ghost ${p.big?'on':''}" data-action="toggle-big" data-pid="${p.id}">◆ Big</button>
+        ${p._inbox?'':`<button class="btn danger" data-action="del-project" data-pid="${p.id}" style="margin-left:auto">Delete</button>`}</div></div></div>`;
+      return h+`</div>`;
+    }
+    h+=`<div class="pbody">`;
+    if(p.note)h+=`<div class="pnote">${esc(p.note)}</div>`;
+    h+=`<div class="subhead">Open the chat</div>`;
+    if((p.links||[]).length)p.links.forEach(l=>h+=`<a class="openchat" href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a>`);
+    else h+=`<div class="empty">No chat linked yet — in that session say "log this to my deck" and it attaches here.</div>`;
+    h+=`<div class="addrow"><input id="ll-${p.id}" placeholder="label" style="flex:.6"><input id="lu-${p.id}" placeholder="claude.ai/… or URL"><button class="btn" data-action="add-link" data-pid="${p.id}">Add</button></div>`;
+    h+=`<div class="subhead">Files</div>`;
+    if((p.files||[]).length)p.files.forEach(f=>{const k=/^https?:/.test(f.path)?'link':(f.path.includes('/uploads/')?'uploaded':'created');h+=`<div class="filerow"><span class="flabel">${esc(f.label)}</span><span class="fpath">${esc(f.path)}</span><span class="areatag" style="flex:none">${k}</span><button class="copy" data-action="copy" data-path="${esc(f.path)}">copy</button><button class="del" data-action="del-file" data-pid="${p.id}" data-fid="${f.id}">✕</button></div>`;});
+    else h+=`<div class="empty">No files yet — uploads and files Claude makes get attached when you log the chat.</div>`;
+    h+=`<div class="addrow"><input id="fl-${p.id}" placeholder="label" style="flex:.5"><input id="fp-${p.id}" placeholder="/mnt/… or URL"><button class="btn" data-action="add-file" data-pid="${p.id}">Add</button></div>`;
+    h+=`<div class="subhead">Next steps</div>`;
+    if((p.steps||[]).length)p.steps.forEach(s=>h+=stepRow(p,s,true));else h+=`<div class="empty">No steps yet.</div>`;
+    h+=`<div class="addrow"><input id="ns-${p.id}" placeholder="Add a next step…"><input type="date" class="duein" id="nsd-${p.id}" style="width:140px"><button class="btn" data-action="add-step" data-pid="${p.id}">Add</button></div>`;
+    h+=`<div class="pactions"><button class="btn ghost" data-action="edit-project" data-pid="${p.id}">Edit</button>${p.status!=='shipped'&&!p._inbox?`<button class="btn ghost" data-action="ship" data-pid="${p.id}">Mark shipped ✓</button>`:p.status==='shipped'?`<button class="btn ghost" data-action="unship" data-pid="${p.id}">Reopen</button>`:''}</div></div>`;
+  }
+  return h+`</div>`;
+}
+
+function vSteps(){
+  let h=`<div class="viewhead">Next steps across live projects</div><div class="toolbar">
+    <button class="fpill ${stepFilter==='open'?'on':''}" data-action="filter" data-f="open">Open</button>
+    <button class="fpill ${stepFilter==='all'?'on':''}" data-action="filter" data-f="all">All</button>
+    <button class="fpill ${stepFilter==='done'?'on':''}" data-action="filter" data-f="done">Done</button></div>`;
+  const order=[...live().filter(p=>p._inbox),...live().filter(p=>!p._inbox&&p.status==='blocked'),...live().filter(p=>!p._inbox&&p.status==='active'),...live().filter(p=>!p._inbox&&p.status==='ongoing')];
+  let any=false;
+  order.forEach(p=>{let steps=p.steps||[];if(stepFilter==='open')steps=steps.filter(s=>!s.done);if(stepFilter==='done')steps=steps.filter(s=>s.done);if(!steps.length&&stepFilter!=='open')return;if(!steps.length&&!p._inbox&&stepFilter==='open')return;any=true;
+    h+=`<div class="grp"><div class="grphead">${statusPill(p.status)}<span class="gn">${esc(p.name)}</span><span class="gc">${openSteps(p)} open</span></div>`;
+    steps.forEach(s=>h+=stepRow(p,s,true));
+    h+=`<div class="addrow"><input id="gs-${p.id}" placeholder="Add step…"><input type="date" class="duein" id="gsd-${p.id}" style="width:140px"><button class="btn" data-action="add-step-g" data-pid="${p.id}">Add</button></div></div>`;});
+  if(!any)h+=`<div class="panel"><div class="empty">Nothing matches this filter.</div></div>`;
+  return h;
+}
+
+function vGithub(){
+  const RS={live:{l:'LIVE',c:'var(--lime)'},wip:{l:'WIP',c:'var(--hot)'},planned:{l:'PLANNED',c:'var(--text-3)'},archived:{l:'ARCHIVED',c:'var(--text-4)'}};
+  let h=`<div class="viewhead">GitHub · github.com/andysaulim · 10 repos</div>`;
+  h+=`<div class="panel" style="margin-bottom:18px"><div class="empty" style="color:var(--text-2);line-height:1.6">8 of your 10 repos seeded (2 weren\u2019t visible on the public profile). The sync script pulls all 10 automatically once the backend is wired — see Settings.</div></div>`;
+  ['live','wip','planned','archived'].forEach(stt=>{const rs=S.repos.filter(r=>(r.status||'live')===stt);if(!rs.length)return;
+    h+=`<div class="grouphd" style="color:${RS[stt].c}">${RS[stt].l}<span class="gc">${rs.length}</span></div>`;
+    rs.forEach(r=>h+=`<div class="repocard" style="border-left-color:${RS[stt].c}"><div class="rh"><span class="rn">${esc(r.name)}</span><span class="areatag" style="margin-left:auto">${esc(r.area||'')}</span><button class="del" data-action="del-repo" data-rid="${r.id}" style="opacity:.4">✕</button></div>${r.desc?`<div class="rd">${esc(r.desc)}</div>`:''}<div class="rlinks">${r.liveUrl?`<a href="${esc(r.liveUrl)}" target="_blank" rel="noopener">↗ Live site</a>`:`<span class="dead">no live site</span>`}${r.repoUrl?`<a href="${esc(r.repoUrl)}" target="_blank" rel="noopener">↗ Repo</a>`:`<span class="dead">no repo link</span>`}</div></div>`);});
+  h+=`<div class="panel" style="margin-top:18px"><div class="subhead">+ Add repo</div><div class="editform">
+    <input class="full" id="rpName" placeholder="repo-name">
+    <select id="rpStatus"><option value="live">LIVE</option><option value="wip">WIP</option><option value="planned">PLANNED</option><option value="archived">ARCHIVED</option></select>
+    <select id="rpArea">${AREAS.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>
+    <input class="full" id="rpDesc" placeholder="One-line description">
+    <input id="rpLive" placeholder="Live URL (optional)"><input id="rpRepo" placeholder="Repo URL (optional)">
+    <div class="actions"><button class="btn" data-action="add-repo">Add repo</button></div></div></div>`;
+  return h;
+}
+
+function vFiles(){
+  let h=`<div class="viewhead">Files & sessions registry</div><div class="seclabel">Files<span class="right">click a path to copy</span></div><div class="panel">`;
+  let fc=0;S.projects.forEach(p=>(p.files||[]).forEach(f=>{fc++;h+=`<div class="filerow"><span class="flabel">${esc(f.label)}</span><span class="fpath">${esc(f.path)}</span><span class="areatag" style="flex:none">${esc(p.name)}</span><button class="copy" data-action="copy" data-path="${esc(f.path)}">copy</button></div>`;}));
+  if(!fc)h+=`<div class="empty">No files yet.</div>`;h+=`</div>`;
+  h+=`<div class="seclabel">Claude sessions<span class="right">${S.sessions.length}</span></div><div class="panel">`;
+  S.sessions.forEach(s=>h+=sessionCard(s,true));
+  h+=`<div class="addrow"><input id="fsT" placeholder="Session title" style="flex:.8"><input id="fsU" placeholder="claude.ai link"><input id="fsD" placeholder="date" style="flex:.3"><button class="btn" data-action="add-session-f">Pin</button></div></div>`;
+  h+=`<div class="seclabel">Project links</div><div class="panel">`;
+  let lc=0;S.projects.forEach(p=>(p.links||[]).forEach(l=>{lc++;h+=`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="ltitle">${esc(l.label)}</span><span class="areatag" style="flex:none">${esc(p.name)}</span><span class="arr">→</span></a>`;}));
+  if(!lc)h+=`<div class="empty">No project links yet.</div>`;h+=`</div>`;
+  return h;
+}
+
+function vSettings(){
+  const th=(CFG.theme||'acid');
+  const tbtn=(id,label,sw)=>`<button class="btn ${th===id?'':'ghost'}" data-action="theme" data-theme="${id}" style="display:inline-flex;align-items:center;gap:8px"><span style="width:13px;height:13px;border:1px solid var(--text);background:${sw};display:inline-block"></span>${label}${th===id?' ·':''}</button>`;
+  return `<div class="viewhead">Settings</div>
+  <div class="setblock"><h3>Theme</h3><p>Pick a canvas. Acid is the bold default; Forest is a deep green; Charcoal is the original warm dark. Saved across sessions.</p>
+  <div class="setrow">${tbtn('acid','Acid','#e7ea3f')}${tbtn('forest','Forest','#0b2a1d')}${tbtn('charcoal','Charcoal','#131110')}</div></div>
+  <div class="setblock"><h3>Remote backend <span style="color:${remoteOn()?'var(--lime)':'var(--text-3)'};font-family:var(--mono);font-size:11px">${remoteOn()?'· CONNECTED':'· LOCAL ONLY'}</span></h3>
+  <p>By default DECK saves to this browser only. Point it at a Google Apps Script Web App (see deck_backend.gs) to sync across devices and run it from GitHub Pages. The deck_sync.py script writes to the same endpoint to auto-update repos and sessions.</p>
+  <label>Backend URL</label><input id="setUrl" value="${esc(CFG.url)}" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Shared secret</label><input id="setSecret" value="${esc(CFG.secret)}" placeholder="a long random string">
+  <div class="setrow"><button class="btn" data-action="save-backend">Save & connect</button><button class="btn ghost" data-action="test-backend">Test connection</button><button class="btn ghost" data-action="pull-backend">Pull from backend</button></div></div>
+  <div class="setblock"><h3>Export</h3><p>Download the whole board as a Markdown file — projects, steps with due dates, files, links, and repos.</p>
+  <div class="setrow"><button class="btn" data-action="export-md">↧ Export Markdown</button></div></div>
+  <div class="setblock"><h3>Danger zone</h3><p>Reset wipes your edits and restores the seeded board.</p>
+  <div class="setrow"><button class="btn danger" data-action="reset-deck">↺ Reset to seed</button></div></div>`;
+}
+
+/* markdown export */
+function buildMD(){
+  const d=new Date().toISOString().slice(0,10);
+  let o=`# DECK — Andy Lim\n_Exported ${d}_\n\n`;
+  o+=`**${inflight().length}** in flight · **${totalOpen()}** open steps · **${dueSoonCount()}** due within 7 days\n\n`;
+  AREAS.forEach(area=>{const ps=S.projects.filter(p=>p.area===area&&p.status!=='shipped');if(!ps.length)return;
+    o+=`## ${area}\n\n`;
+    ps.forEach(p=>{o+=`### ${p.name}  \`${STATUS[p.status].label}\`${p.big?' ◆':''}${p.fav?' ★':''}\n`;
+      if(p.progress)o+=`_${p.progress}_\n`;if(p.note)o+=`${p.note}\n`;
+      (p.steps||[]).forEach(s=>{const due=s.due?` _(due ${s.due})_`:'';o+=`- [${s.done?'x':' '}] ${s.text}${due}\n`;});
+      (p.files||[]).forEach(f=>o+=`  - 📄 ${f.label}: \`${f.path}\`\n`);
+      (p.links||[]).forEach(l=>o+=`  - 🔗 [${l.label}](${l.url})\n`);
+      o+=`\n`;});});
+  o+=`## GitHub repos\n\n`;S.repos.forEach(r=>{o+=`- **${r.name}** \`${(r.status||'').toUpperCase()}\` — ${r.desc||''}${r.liveUrl?` [live](${r.liveUrl})`:''}${r.repoUrl?` [repo](${r.repoUrl})`:''}\n`;});
+  o+=`\n## Shipped\n\n`;shipped().slice().sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).forEach(p=>o+=`- ${p.name} — ${p.updated||''}\n`);
+  return o;
+}
+function exportMD(){const md=buildMD();try{const blob=new Blob([md],{type:'text/markdown'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deck-export-'+new Date().toISOString().slice(0,10)+'.md';document.body.appendChild(a);a.click();a.remove();toast('Exported Markdown');}catch(e){try{navigator.clipboard.writeText(md);toast('Download blocked — copied to clipboard');}catch(_){toast('Export failed');}}}
+
+/* actions */
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+async function handle(action,el){
+  const pid=el.dataset.pid,sid=el.dataset.sid,fid=el.dataset.fid,rid=el.dataset.rid;
+  const p=pid?pj(pid):null;
+  switch(action){
+    case 'toggle-open': if(openSet.has(pid))openSet.delete(pid);else openSet.add(pid);if(editId&&editId!==pid)editId=null;render();return;
+    case 'toggle-session': if(openSet.has(sid))openSet.delete(sid);else openSet.add(sid);render();return;
+    case 'theme': CFG.theme=el.dataset.theme;document.body.dataset.theme=CFG.theme;await lset(CFG_KEY,JSON.stringify(CFG));render();toast('Theme: '+CFG.theme);return;
+    case 'goproject': S.view='projects';openSet.add(pid);render();setTimeout(()=>{const c=document.getElementById('card-'+pid);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},60);return;
+    case 'toggle-step':{const s=p.steps.find(x=>x.id===sid);if(s)s.done=!s.done;await save();render();return;}
+    case 'del-step': p.steps=p.steps.filter(x=>x.id!==sid);await save();render();return;
+    case 'set-due':{const s=p.steps.find(x=>x.id===sid);if(s)s.due=el.value||'';await save();render();return;}
+    case 'add-step':{const t=val('ns-'+pid);if(!t)return;p.steps.push({id:uid(),text:t,done:false,due:val('nsd-'+pid)});await save();render();return;}
+    case 'add-step-g':{const t=val('gs-'+pid);if(!t)return;p.steps.push({id:uid(),text:t,done:false,due:val('gsd-'+pid)});await save();render();return;}
+    case 'add-file':{const l=val('fl-'+pid)||'file',f=val('fp-'+pid);if(!f)return;p.files.push({id:uid(),label:l,path:f});await save();render();return;}
+    case 'del-file': p.files=p.files.filter(x=>x.id!==fid);await save();render();return;
+    case 'add-link':{const l=val('ll-'+pid)||'link',u=val('lu-'+pid);if(!u)return;p.links.push({id:uid(),label:l,url:u});await save();render();return;}
+    case 'copy': try{await navigator.clipboard.writeText(el.dataset.path);toast('Copied: '+el.dataset.path);}catch(e){toast('Copy failed');}return;
+    case 'toggle-fav': p.fav=!p.fav;await save();render();return;
+    case 'toggle-big': p.big=!p.big;await save();render();return;
+    case 'edit-project': editId=pid;render();return;
+    case 'cancel-edit': editId=null;render();return;
+    case 'save-edit': p.name=val('edName')||p.name;p.status=val('edStatus');p.area=val('edArea');p.register=val('edReg');p.progress=val('edProg');p.note=val('edNote');editId=null;await save();render();return;
+    case 'del-project': if(confirm('Delete "'+p.name+'"?')){S.projects=S.projects.filter(x=>x.id!==pid);openSet.delete(pid);editId=null;await save();render();}return;
+    case 'ship': p.status='shipped';p.updated=new Date().toISOString().slice(0,10);await save();render();return;
+    case 'unship': p.status='active';await save();render();return;
+    case 'add-project':{const n=val('npName');if(!n){toast('Name required');return;}S.projects.push({id:uid(),name:n,status:val('npStatus'),area:val('npArea'),register:val('npReg'),progress:val('npProg'),note:val('npNote'),big:false,fav:false,steps:[],files:[],links:[]});await save();render();toast('Project created');return;}
+    case 'filter': stepFilter=el.dataset.f;render();return;
+    case 'kstatus':{const ns=el.value;if(p&&p.status!==ns){p.status=ns;if(ns==='shipped')p.updated=new Date().toISOString().slice(0,10);await save();render();}return;}
+    case 'add-session-ov':{const t=val('ovSessT'),u=val('ovSessU');if(!t||!u)return;S.sessions.unshift({id:uid(),title:t,url:u,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});await save();render();return;}
+    case 'add-session-f':{const t=val('fsT'),u=val('fsU');if(!t||!u)return;S.sessions.unshift({id:uid(),title:t,url:u,date:val('fsD')||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});await save();render();return;}
+    case 'del-session': S.sessions=S.sessions.filter(x=>x.id!==sid);await save();render();return;
+    case 'add-repo':{const n=val('rpName');if(!n){toast('Repo name required');return;}S.repos.push({id:uid(),name:n,status:val('rpStatus'),area:val('rpArea'),desc:val('rpDesc'),liveUrl:val('rpLive'),repoUrl:val('rpRepo')});await save();render();toast('Repo added');return;}
+    case 'del-repo': S.repos=S.repos.filter(x=>x.id!==rid);await save();render();return;
+    case 'quick-capture':{const t=val('qc');if(!t)return;const ib=S.projects.find(x=>x._inbox);ib.steps.push({id:uid(),text:t,done:false,due:''});document.getElementById('qc').value='';await save();render();toast('Captured → Inbox');return;}
+    case 'save-backend':{CFG.url=val('setUrl');CFG.secret=val('setSecret');await lset(CFG_KEY,JSON.stringify(CFG));toast(remoteOn()?'Backend saved':'Cleared backend');await save();render();return;}
+    case 'test-backend':{const u=val('setUrl'),sec=val('setSecret');if(!u){toast('Enter a URL first');return;}try{const r=await fetch(u+'?action=ping&secret='+encodeURIComponent(sec));const j=await r.json();toast(j&&j.ok?'Connection OK':'Reached, but secret rejected');}catch(e){toast('Could not reach backend (CSP may block inside Claude — works on Pages)');}return;}
+    case 'pull-backend':{if(!remoteOn()){toast('Save a backend first');return;}try{const raw=await rget();if(raw){S=JSON.parse(raw);ensureInbox();render();toast('Pulled from backend');}else toast('Backend empty');}catch(e){toast('Pull failed');}return;}
+    case 'export-md': exportMD();return;
+    case 'reset-deck': if(confirm('Reset DECK to seed? Wipes your changes.')){S=seed();openSet.clear();editId=null;await save();render();toast('Reset to seed');}return;
+  }
+}
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;const act=a.dataset.action;
+  if(act==='toggle-fav'||act==='toggle-big'){e.preventDefault();e.stopPropagation();handle(act,a);return;}
+  if(a.tagName==='A'&&!['del-session','copy'].includes(act))return;e.preventDefault();handle(act,a);});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-action="kstatus"]');if(s){handle('kstatus',s);return;}const d=e.target.closest('input[data-action="set-due"]');if(d)handle('set-due',d);});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;S.view=b.dataset.view;editId=null;render();});
+document.querySelectorAll('.sfoot button[data-view]').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.view;editId=null;render();}));
+document.getElementById('qcBtn').addEventListener('click',()=>handle('quick-capture',{dataset:{}}));
+document.getElementById('exportBtn').addEventListener('click',exportMD);
+document.getElementById('resetBtn').addEventListener('click',()=>handle('reset-deck',{dataset:{}}));
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.tagName!=='INPUT')return;const id=t.id;
+  if(id==='qc'){handle('quick-capture',{dataset:{}});return;}
+  const map={'ns-':'add-step','gs-':'add-step-g','fp-':'add-file','fl-':'add-file','lu-':'add-link','ll-':'add-link'};
+  for(const pre in map){if(id.startsWith(pre)){handle(map[pre],{dataset:{pid:id.slice(pre.length)}});return;}}
+  if(id==='ovSessU'||id==='ovSessT')handle('add-session-ov',{dataset:{}});
+  if(id==='fsU'||id==='fsT'||id==='fsD')handle('add-session-f',{dataset:{}});
+  if(id.startsWith('rp'))handle('add-repo',{dataset:{}});});
+
+(async()=>{tick();setInterval(tick,1000);await load();S.view='overview';render();})();
+</script>
+</body>
+</html>
