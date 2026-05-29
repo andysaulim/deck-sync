@@ -1,1 +1,49 @@
+# DECK — daily GitHub → backend sync
+#
+# Setup (one time):
+#   1. Put this file at:  .github/workflows/deck-sync.yml  in your deck repo.
+#   2. Make sure deck_sync.py sits at the repo root of this same repo.
+#   3. Repo → Settings → Secrets and variables → Actions → New repository secret:
+#         DECK_BACKEND_URL   = your Apps Script /exec URL
+#         DECK_SECRET        = the same secret as the backend
+#      (Do NOT create a GITHUB_TOKEN secret — GitHub provides one automatically;
+#       the prefix "GITHUB_" is reserved. The workflow uses the built-in one below.)
+#   4. Commit. It then runs every morning, and you can also trigger it by hand:
+#         Repo → Actions → "deck-sync" → Run workflow.
+#
+# It writes only to your backend over HTTPS — it does not push to the repo,
+# so it needs no write permissions.
 
+name: deck-sync
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 11:00 UTC daily (~6–7 AM US Eastern)
+  workflow_dispatch:        # manual "Run workflow" button
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deck-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync DECK with GitHub
+        env:
+          DECK_BACKEND_URL: ${{ secrets.DECK_BACKEND_URL }}
+          DECK_SECRET: ${{ secrets.DECK_SECRET }}
+          GITHUB_USER: andysaulim
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # built-in; lifts API rate limit
+        run: python3 deck_sync.py
